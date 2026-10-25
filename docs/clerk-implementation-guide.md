@@ -1,8 +1,10 @@
+> Historical reference: Clerk was replaced on 2026-10-25. For current setup, see [local development](local-development.md). Shared organizations are no longer supported.
+
 # Clerk Implementation Guide
 
 ## Purpose
 
-This document captures how Clerk is implemented in SpecFlow AI today, so the
+This document captures how Clerk is implemented in SpecFlow AI before 2026-10-25, so the
 same pattern can be reused in another project without repeating the same auth
 mistakes.
 

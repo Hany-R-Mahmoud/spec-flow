@@ -1,7 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { pinoHttp } from "pino-http";
-import { clerkMiddleware } from "@clerk/express";
+import { createGoogleAuth } from "./lib/google-auth.js";
 import router from "./routes/index.js";
 import { logger } from "./lib/logger.js";
 import type { ApiServerConfig } from "./config.js";
@@ -14,7 +14,7 @@ export function createApp(config: ApiServerConfig): ReturnType<typeof express> {
   });
 
   // Let CORS handle preflight before auth. Browser Authorization requests
-  // trigger OPTIONS checks, and Clerk must not reject those unauthenticated
+  // trigger OPTIONS checks, and authentication must not reject unauthenticated
   // probes before CORS can answer them.
   app.use(corsMiddleware);
   app.use(
@@ -36,16 +36,11 @@ export function createApp(config: ApiServerConfig): ReturnType<typeof express> {
       },
     }),
   );
-  app.use(
-    clerkMiddleware({
-      secretKey: config.clerkSecretKey,
-      publishableKey: config.clerkPublishableKey,
-      ...(config.enforceAuthorizedParties
-        ? { authorizedParties: config.appOrigins }
-        : {}),
-      clockSkewInMs: config.clerkClockSkewInMs,
-    }),
-  );
+  const auth = createGoogleAuth(config);
+  app.use(auth.parseCookies);
+  app.use(auth.protectMutations);
+  app.use(auth.authenticate);
+  app.use("/api/auth", auth.router);
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 

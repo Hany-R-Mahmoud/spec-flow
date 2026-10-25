@@ -1,7 +1,6 @@
-import { getAuth } from "@clerk/express";
+import type { AuthSession } from "../lib/google-auth.js";
 import type { Request, Response } from "express";
 import { sendError } from "./error-response.js";
-import { logger } from "../lib/logger.js";
 
 export type WorkspaceType = "personal" | "organization";
 
@@ -17,35 +16,16 @@ export type WorkspaceAuthContext = {
 export function getWorkspaceAuthContext(
   req: Request,
 ): WorkspaceAuthContext | null {
-  const auth = getAuth(req, { acceptsToken: "session_token" });
-
-  if (!auth.isAuthenticated || !auth.userId) {
-    logger.warn(
-      {
-        hasAuthorizationHeader: Boolean(req.get("authorization")),
-        origin: req.get("origin") ?? null,
-        referer: req.get("referer") ?? null,
-        tokenType: auth.tokenType ?? null,
-      },
-      "Unauthenticated API request",
-    );
-    return null;
-  }
-
-  const orgId = auth.orgId ?? null;
-  const workspaceType: WorkspaceType = orgId ? "organization" : "personal";
-  const workspaceId = workspaceType === "organization"
-    ? `org:${orgId}`
-    : `personal:${auth.userId}`;
+  const session = req.res?.locals.authSession as AuthSession | null | undefined;
+  if (!session) return null;
 
   return {
-    actorUserId: auth.userId,
-    workspaceId,
-    workspaceType,
-    orgId,
-    orgRole: auth.orgRole ?? null,
-    canManageWorkspace:
-      workspaceType === "personal" || auth.orgRole === "org:admin",
+    actorUserId: session.userId,
+    workspaceId: `personal:${session.userId}`,
+    workspaceType: "personal",
+    orgId: null,
+    orgRole: null,
+    canManageWorkspace: true,
   };
 }
 

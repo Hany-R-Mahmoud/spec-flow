@@ -12,7 +12,6 @@ import {
   Search,
   Settings,
 } from "lucide-react";
-import { UserButton } from "@clerk/react";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from "@/components/ui/command";
 import { useSessionStore } from "@/store/session-store";
 import { ThemeModeToggle } from "@/components/shared/ThemeModeToggle";
@@ -35,7 +34,19 @@ interface TopbarProps {
 export function Topbar({ isSidebarCollapsed, onToggleSidebar }: TopbarProps) {
   const [, setLocation] = useLocation();
   const { state, dispatch } = useSessionStore();
-  const { displayName, email, workspaceName } = useAuth();
+  const { displayName, email, workspaceName, signOut } = useAuth();
+  const [signOutError, setSignOutError] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const handleSignOut = async () => {
+    setSigningOut(true);
+    setSignOutError(false);
+    try {
+      await signOut();
+    } catch {
+      setSignOutError(true);
+      setSigningOut(false);
+    }
+  };
   const [open, setOpen] = useState(false);
   const currentWorkspace = state.settings?.workspaceName ?? workspaceName;
 
@@ -145,13 +156,14 @@ export function Topbar({ isSidebarCollapsed, onToggleSidebar }: TopbarProps) {
           <span className="max-w-[16rem] truncate text-xs font-medium text-muted-foreground">
             {email || displayName || "Signed in"}
           </span>
-          <UserButton />
+          <button type="button" disabled={signingOut} onClick={handleSignOut} className="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{signingOut ? "Signing out…" : "Sign out"}</button>
         </div>
         <div className="xl:hidden">
-          <UserButton />
+          <button type="button" disabled={signingOut} onClick={handleSignOut} className="rounded-md border border-border px-3 py-2 text-sm hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring">{signingOut ? "Signing out…" : "Sign out"}</button>
         </div>
       </div>
 
+      {signOutError && <p role="alert" className="text-sm text-destructive">Sign out failed. Please try again.</p>}
       <CommandDialog open={open} onOpenChange={setOpen}>
         <CommandInput placeholder="Search commands, specs, projects, or Jira keys..." />
         <CommandList>

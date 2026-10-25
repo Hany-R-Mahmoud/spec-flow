@@ -515,6 +515,17 @@ export const insertIntegrationConfigSchema = createInsertSchema(integrationConfi
 export const insertAiProviderConfigSchema = createInsertSchema(aiProviderConfigTable);
 export const insertAuditEventSchema = createInsertSchema(auditEventsTable);
 
+// Store only token hashes so a database read cannot expose active session tokens.
+export const authSessionsTable = pgTable("auth_sessions", {
+  tokenHash: text("token_hash").primaryKey(),
+  userId: text("user_id").notNull(),
+  displayName: text("display_name").notNull(),
+  email: text("email").notNull(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+}, (table) => ({
+  expiresIdx: index("auth_sessions_expires_at_idx").on(table.expiresAt),
+}));
+
 export type Phase = z.infer<typeof phaseSchema>;
 export type PhaseStatus = z.infer<typeof phaseStatusSchema>;
 export type ReviewStatus = z.infer<typeof reviewStatusSchema>;

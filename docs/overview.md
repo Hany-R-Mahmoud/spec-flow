@@ -28,8 +28,8 @@ new account.
 
 ## Boundaries And Integrations
 
-- Clerk handles authentication
-- Supabase Postgres backs persistence
+- Google sign-in handles authentication
+- Neon Postgres backs persistence
 - Vercel hosts the deployed app and runtime routing
 - BYOK AI is optional. When no validated provider exists, the app stays in
   manual mode and still supports editing and handoff

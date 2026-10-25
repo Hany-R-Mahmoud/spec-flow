@@ -22,6 +22,7 @@ import { ReviewsPage } from "@/pages/ReviewsPage";
 import { ExportsPage } from "@/pages/ExportsPage";
 import { SettingsPage } from "@/pages/SettingsPage";
 import { LoginPage } from "@/pages/LoginPage";
+import { PrivacyPage } from "@/pages/PrivacyPage";
 import NotFound from "@/pages/not-found";
 import { trackPageView } from "@/lib/google-analytics";
 import { resolveApiUrl } from "@/lib/runtime";
@@ -200,6 +201,10 @@ function Router() {
 
   if (location === "/" || location === "") {
     return <LandingPage />;
+  }
+
+  if (location === "/privacy") {
+    return <PrivacyPage />;
   }
 
   return <Redirect to={isSignedIn ? "/app" : "/login"} />;

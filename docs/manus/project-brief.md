@@ -43,8 +43,8 @@ PRD sections, epics, stories, quality warnings, and export-ready handoff.
 - Frontend: React, Vite, TypeScript, Wouter, TanStack Query, Tailwind CSS,
   Radix UI, Framer Motion
 - Backend: Express 5, TypeScript, Pino, CORS, Cookie Parser
-- Auth: Clerk
-- Data: Supabase Postgres, Drizzle ORM, Zod
+- Auth: Google OAuth
+- Data: Neon Postgres, Drizzle ORM, Zod
 - Contracts: OpenAPI, generated React client, generated Zod types
 - Tooling: pnpm workspace, TypeScript project references, Prettier, Graphify
 - Deploy: Vercel

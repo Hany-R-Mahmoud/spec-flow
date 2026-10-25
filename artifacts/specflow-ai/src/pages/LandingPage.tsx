@@ -804,7 +804,7 @@ export function LandingPage() {
               </div>
               <div className="space-y-3 text-sm text-muted-foreground">
                 {["Privacy", "Terms", "Security"].map((item) => (
-                  <a key={item} href="#" className="block transition-colors hover:text-foreground">
+                  <a key={item} href={item === "Privacy" ? "/privacy" : "#"} className="block transition-colors hover:text-foreground">
                     {item}
                   </a>
                 ))}

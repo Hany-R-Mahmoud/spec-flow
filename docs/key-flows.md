@@ -75,8 +75,8 @@
 
 ## External Boundaries
 
-- Clerk auth
-- Supabase Postgres
+- Google sign-in
+- Neon Postgres
 - OpenAI-compatible provider calls from the API server when BYOK is configured
 - Jira/GitHub export integrations, with configuration state needing
   deployment-specific verification

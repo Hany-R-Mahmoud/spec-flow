@@ -362,7 +362,7 @@ export async function customFetch<T = unknown>(
     const token = await _authTokenGetter();
     if (!token) {
       throw new Error(
-        "Auth token unavailable. Wait for Clerk readiness or pass Authorization explicitly.",
+        "Auth token unavailable. Wait for sign-in readiness or pass Authorization explicitly.",
       );
     }
 
@@ -371,7 +371,7 @@ export async function customFetch<T = unknown>(
 
   const requestInfo = { method, url: resolveUrl(input) };
 
-  const response = await fetch(input, { ...init, method, headers });
+  const response = await fetch(input, { credentials: "include", ...init, method, headers });
 
   if (!response.ok) {
     const errorData = await parseErrorBody(response, method);

@@ -41,8 +41,8 @@ schema, and server types aligned.
 
 ## External Services
 
-- Clerk
-- Supabase Postgres
+- Google OAuth
+- Neon Postgres
 - Vercel
 - OpenAI-compatible BYOK provider calls from the API server
 - Jira and GitHub integration surfaces, with configuration state still needing
@@ -53,12 +53,12 @@ schema, and server types aligned.
 ```mermaid
 flowchart TB
   UI["artifacts/specflow-ai"] --> API["artifacts/api-server"]
-  API --> DB["lib/db + Supabase Postgres"]
+  API --> DB["lib/db + Neon Postgres"]
   API --> ZOD["lib/api-zod"]
   API --> AI["BYOK AI provider"]
   UI --> CLIENT["lib/api-client-react"]
   API --> SPEC["lib/api-spec/openapi.yaml"]
-  UI --> CLERK["Clerk"]
+  UI --> CLERK["Google OAuth"]
   API --> CLERK
 ```
 

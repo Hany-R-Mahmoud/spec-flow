@@ -11,11 +11,12 @@ const DEFAULT_APP_ORIGINS = [
 ];
 
 export type ApiServerConfig = {
-  clerkSecretKey: string;
-  clerkPublishableKey: string;
-  clerkClockSkewInMs: number;
+  googleClientId: string;
+  googleClientSecret: string;
+  googleRedirectUri: string;
+  sessionSecret: string;
+  appOrigin: string;
   appOrigins: string[];
-  enforceAuthorizedParties: boolean;
   databaseUrl: string;
   integrationSecretEncryptionKey: string | null;
   port: number;
@@ -89,28 +90,20 @@ function parseAllowedOrigins(appOrigin: string): string[] {
 export function loadApiServerConfig(): ApiServerConfig {
   loadLocalEnv();
 
-  const clerkPublishableKey =
-    process.env.CLERK_PUBLISHABLE_KEY?.trim() ??
-    process.env.VITE_CLERK_PUBLISHABLE_KEY?.trim();
-  if (!clerkPublishableKey) {
-    throw new Error(
-      "Missing required server env: CLERK_PUBLISHABLE_KEY or VITE_CLERK_PUBLISHABLE_KEY",
-    );
+  const googleClientId = readRequiredEnv("GOOGLE_OAUTH_CLIENT_ID");
+  const googleClientSecret = readRequiredEnv("GOOGLE_OAUTH_CLIENT_SECRET");
+  const googleRedirectUri = readRequiredEnv("GOOGLE_OAUTH_REDIRECT_URI");
+  const sessionSecret = readRequiredEnv("AUTH_SESSION_SECRET");
+  if (sessionSecret.length < 32) {
+    throw new Error("AUTH_SESSION_SECRET must contain at least 32 characters.");
   }
-
-  process.env.CLERK_PUBLISHABLE_KEY = clerkPublishableKey;
-
-  const clerkSecretKey = readRequiredEnv("CLERK_SECRET_KEY");
   const databaseUrl = readRequiredEnv("DATABASE_URL");
-  const appOrigin = readAppOrigin();
-  const hasConfiguredAllowedOrigins = Boolean(
-    process.env.APP_ALLOWED_ORIGINS?.trim(),
-  );
-  const rawClockSkewInMs = process.env.CLERK_CLOCK_SKEW_IN_MS?.trim() ?? "60000";
-  const clerkClockSkewInMs = Number(rawClockSkewInMs);
-
-  if (Number.isNaN(clerkClockSkewInMs) || clerkClockSkewInMs < 0) {
-    throw new Error(`Invalid CLERK_CLOCK_SKEW_IN_MS value: "${rawClockSkewInMs}"`);
+  const appOrigin = normalizeOrigin(readAppOrigin());
+  const callback = new URL(googleRedirectUri);
+  if (callback.pathname !== "/api/auth/google/callback" ||
+      (callback.protocol !== "https:" &&
+        !(callback.protocol === "http:" && ["localhost", "127.0.0.1"].includes(callback.hostname)))) {
+    throw new Error("GOOGLE_OAUTH_REDIRECT_URI must be an HTTPS callback URL (HTTP allowed on localhost).");
   }
 
   const rawPort = process.env.PORT?.trim() ?? "24549";
@@ -121,11 +114,12 @@ export function loadApiServerConfig(): ApiServerConfig {
   }
 
   return {
-    clerkSecretKey,
-    clerkPublishableKey,
-    clerkClockSkewInMs,
+    googleClientId,
+    googleClientSecret,
+    googleRedirectUri,
+    sessionSecret,
+    appOrigin,
     appOrigins: parseAllowedOrigins(appOrigin),
-    enforceAuthorizedParties: hasConfiguredAllowedOrigins,
     databaseUrl,
     integrationSecretEncryptionKey:
       process.env.INTEGRATION_SECRET_ENCRYPTION_KEY?.trim() ?? null,

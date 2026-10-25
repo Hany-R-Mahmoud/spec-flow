@@ -71,8 +71,6 @@ review output, and export-ready handoff.
 | `pnpm run typecheck:libs` | Run workspace TypeScript build checks |
 | `pnpm --filter @workspace/api-spec codegen` | Regenerate OpenAPI-derived client and Zod outputs |
 | `pnpm --filter @workspace/db push` | Push Drizzle schema changes |
-| `pnpm --filter @workspace/db audit:supabase` | Audit the Supabase public schema |
-| `pnpm --filter @workspace/db secure:supabase` | Apply Supabase public-schema hardening |
 
 ## Conventions
 
@@ -99,8 +97,7 @@ review output, and export-ready handoff.
 
 - `Unknown / verify`: final production deployment split between the app and API
   server.
-- `Unknown / verify`: whether all production environments use the same Clerk
-  and Supabase setup or separate instances.
+- `Unknown / verify`: whether legacy deployments have been retired; the canonical app uses Google OAuth and Neon.
 
 ## Graphify
 

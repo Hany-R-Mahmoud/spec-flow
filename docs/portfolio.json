@@ -33,8 +33,8 @@
       "ar": "Shared API contracts and generated client packages"
     },
     {
-      "en": "Shared database schema package for the Supabase-hosted Postgres runtime",
-      "ar": "Shared database schema package for the Supabase-hosted Postgres runtime"
+      "en": "Shared database schema package for the Neon-hosted Postgres runtime",
+      "ar": "Shared database schema package for the Neon-hosted Postgres runtime"
     },
     {
       "en": "Repo-owned docs in `docs/`",

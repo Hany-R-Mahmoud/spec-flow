@@ -22,8 +22,8 @@
   <p>
     <img alt="Frontend" src="https://img.shields.io/badge/Frontend-React%20%2B%20Vite-2563eb?style=for-the-badge&labelColor=0f172a" />
     <img alt="Backend" src="https://img.shields.io/badge/Backend-Express%205-0f766e?style=for-the-badge&labelColor=0f172a" />
-    <img alt="Auth" src="https://img.shields.io/badge/Auth-Clerk-e11d48?style=for-the-badge&labelColor=0f172a" />
-    <img alt="Database" src="https://img.shields.io/badge/Database-Supabase%20Postgres-16a34a?style=for-the-badge&labelColor=0f172a" />
+    <img alt="Auth" src="https://img.shields.io/badge/Auth-Google-e11d48?style=for-the-badge&labelColor=0f172a" />
+    <img alt="Database" src="https://img.shields.io/badge/Database-Neon%20Postgres-16a34a?style=for-the-badge&labelColor=0f172a" />
     <img alt="ORM" src="https://img.shields.io/badge/ORM-Drizzle-c2410c?style=for-the-badge&labelColor=0f172a" />
     <img alt="Monorepo" src="https://img.shields.io/badge/Workspace-pnpm-9333ea?style=for-the-badge&labelColor=0f172a" />
   </p>
@@ -52,7 +52,7 @@ This repository contains:
 - Authenticated web app for running breakdown workflows
 - Express API server for auth-scoped application behavior
 - Shared API contracts and generated client packages
-- Shared database schema package for the Supabase-hosted Postgres runtime
+- Shared database schema package for the Neon-hosted Postgres runtime
 - Repo-owned docs in `docs/`
 
 ## What It Does
@@ -98,9 +98,9 @@ flowchart TB
     end
 
     subgraph Platform
-        C["Clerk auth"]
+        C["Google sign-in"]
         API["API server"]
-        DB["Supabase Postgres"]
+        DB["Neon Postgres"]
     end
 
     subgraph SharedFoundation
@@ -121,8 +121,8 @@ flowchart TB
 | --- | --- |
 | Frontend | React, Vite, TypeScript, Wouter, TanStack Query, Tailwind CSS, Radix UI, Framer Motion |
 | Backend | Express 5, TypeScript, Pino, CORS, Cookie Parser |
-| Auth | Clerk React, Clerk Express |
-| Data | Supabase Postgres, Drizzle ORM, Zod, drizzle-zod |
+| Auth | Google OAuth, server-side cookie sessions |
+| Data | Neon Postgres, Drizzle ORM, Zod, drizzle-zod |
 | Shared Contracts | OpenAPI, generated API client, generated Zod types |
 | Tooling | pnpm workspace, TypeScript project refs, Prettier, Graphify |
 | Deploy | Vercel for frontend/runtime routing |
@@ -235,19 +235,11 @@ pnpm dev:mockup
 This README intentionally avoids real secrets, database connection values,
 private tokens, project keys, and internal environment data.
 
-### Supabase Hardening
+### Authentication and persistence
 
-Apply public-schema hardening:
-
-```bash
-pnpm --filter @workspace/db secure:supabase
-```
-
-Audit RLS and grants:
-
-```bash
-pnpm --filter @workspace/db audit:supabase
-```
+Google sign-in creates a personal workspace for each user. The API stores hashed,
+expiring session tokens in Neon and uses HttpOnly cookies. Shared organizations
+are no longer available. The fresh Neon database contains no migrated Supabase data.
 
 ## Useful Commands
 
@@ -256,8 +248,6 @@ pnpm dev
 pnpm build
 pnpm typecheck
 pnpm --filter @workspace/specflow-ai typecheck
-pnpm --filter @workspace/db secure:supabase
-pnpm --filter @workspace/db audit:supabase
 graphify update .
 ```
 
@@ -268,7 +258,7 @@ SpecFlow AI currently combines:
 - Public product storytelling
 - Authenticated breakdown workflows
 - Shared typed contracts
-- Supabase-backed persistence
+- Neon-backed persistence
 - Export-oriented delivery prep
 
 SpecFlow AI live site:

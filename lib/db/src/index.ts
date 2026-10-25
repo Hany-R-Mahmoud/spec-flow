@@ -1,17 +1,19 @@
-import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
-import pg from "pg";
+import { drizzle, type NeonDatabase } from "drizzle-orm/neon-serverless";
+import { Pool, neonConfig } from "@neondatabase/serverless";
 import * as schema from "./schema";
 
-const { Pool } = pg;
-let pool: pg.Pool | null = null;
-let dbInstance: NodePgDatabase<typeof schema> | null = null;
+// Use HTTPS for individual queries, including serverless requests and local networks
+// that do not allow direct PostgreSQL connections. Node.js 24 provides WebSocket.
+neonConfig.poolQueryViaFetch = true;
+let pool: Pool | null = null;
+let dbInstance: NeonDatabase<typeof schema> | null = null;
 let schemaReadyPromise: Promise<void> | null = null;
 
 export function isDatabaseConfigured(): boolean {
   return Boolean(process.env.DATABASE_URL);
 }
 
-export function getPool(): pg.Pool {
+export function getPool(): Pool {
   if (!process.env.DATABASE_URL) {
     throw new Error(
       "DATABASE_URL must be set. Did you forget to provision a database?",
