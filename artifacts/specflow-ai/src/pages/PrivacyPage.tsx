@@ -21,8 +21,8 @@ export function PrivacyPage() {
           includes Google Analytics and Vercel Analytics for usage measurement.</p>
         <h2 className="text-xl font-semibold">Questions and deletion requests</h2>
         <p>For privacy questions or to request deletion of stored account and workspace
-          data, contact <a className="underline" href="mailto:audiobookstrial2@gmail.com">
-            audiobookstrial2@gmail.com</a>, the app’s Google OAuth support contact.</p>
+          data, contact <a className="underline" href="mailto:n22blade@gmail.com">
+            n22blade@gmail.com</a> for privacy or account-data requests.</p>
       </article>
     </main>
   );
